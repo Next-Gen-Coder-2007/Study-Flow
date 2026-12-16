@@ -15,24 +15,29 @@ export default async function handler(req: Request, res: Response) {
       cachedApp = createApp();
     }
 
-    // Allow /healthz to respond even if MongoDB is still connecting or unreachable
-    if (req.url !== '/healthz') {
+    if (req.url !== '/healthz' && req.url !== '/') {
       await connectDatabase(env.MONGODB_URI);
     }
 
-    return cachedApp(req, res);
+    await new Promise<void>((resolve) => {
+      res.once('finish', resolve);
+      res.once('close', resolve);
+      cachedApp!(req, res);
+    });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Serverless initialization failed';
-    return res.status(500).json({
-      success: false,
-      error: {
-        code: 'SERVERLESS_INIT_ERROR',
-        message: message.replace(
-          /mongodb\+srv:\/\/[^@]+@/gi,
-          'mongodb+srv://***@',
-        ),
-      },
-    });
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVERLESS_INIT_ERROR',
+          message: message.replace(
+            /mongodb\+srv:\/\/[^@]+@/gi,
+            'mongodb+srv://***@',
+          ),
+        },
+      });
+    }
   }
 }
