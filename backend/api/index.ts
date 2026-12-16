@@ -1,12 +1,15 @@
 import type { Request, Response } from 'express';
-import { createApp } from '../src/app';
-import { connectDatabase } from '../src/config/database';
-import { loadEnv } from '../src/config/env';
 
-let cachedApp: ReturnType<typeof createApp> | null = null;
+let cachedApp: ((req: Request, res: Response) => unknown) | null = null;
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const [{ createApp }, { connectDatabase }, { loadEnv }] = await Promise.all([
+      import('../src/app'),
+      import('../src/config/database'),
+      import('../src/config/env'),
+    ]);
+
     const env = loadEnv();
     if (!cachedApp) {
       cachedApp = createApp();
@@ -21,12 +24,14 @@ export default async function handler(req: Request, res: Response) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Serverless initialization failed';
-    // Surface safe diagnostic message (no secrets) for quick troubleshooting
     return res.status(500).json({
       success: false,
       error: {
         code: 'SERVERLESS_INIT_ERROR',
-        message: message.replace(/mongodb\+srv:\/\/[^@]+@/gi, 'mongodb+srv://***@'),
+        message: message.replace(
+          /mongodb\+srv:\/\/[^@]+@/gi,
+          'mongodb+srv://***@',
+        ),
       },
     });
   }

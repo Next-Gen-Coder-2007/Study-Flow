@@ -1,4 +1,3 @@
-import { PDFParse } from 'pdf-parse';
 import { NotFoundError, ValidationError } from '../../shared/errors/AppError';
 import { getGeminiAdapter } from '../ai/geminiClient';
 import { SubjectModel } from '../subjects/subject.model';
@@ -183,6 +182,7 @@ export async function uploadPdfNote(
 ) {
   await assertOptionalAcademicRefs(userId, input.subjectId, input.topicId);
 
+  const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: input.buffer });
   const parsed = await parser.getText();
   const extracted = (parsed.text ?? '').trim();
