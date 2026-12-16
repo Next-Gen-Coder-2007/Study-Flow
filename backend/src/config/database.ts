@@ -12,6 +12,7 @@ export async function connectDatabase(uri: string): Promise<void> {
     connectPromise = mongoose
       .connect(uri, {
         autoIndex: process.env.NODE_ENV !== 'production',
+        serverSelectionTimeoutMS: 5000,
       })
       .then(() => {
         logger.info('Connected to MongoDB');

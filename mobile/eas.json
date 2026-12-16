@@ -9,6 +9,9 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://study-flow-five-iota.vercel.app/api/v1"
+      },
       "android": {
         "buildType": "apk"
       }

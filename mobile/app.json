@@ -8,6 +8,7 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
+      "package": "com.studyflow.app",
       "softwareKeyboardLayoutMode": "resize"
     },
     "plugins": [
